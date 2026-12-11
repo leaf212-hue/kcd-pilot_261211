@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KCD AI 코딩 감사(Auditing) 시뮬레이터</title>
+<style>
+  body { font-family: 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif; margin: 0; padding: 20px; background: #f1f5f9; color: #1e293b; }
+  .header { max-width: 1160px; margin: 0 auto 16px; background: #0f172a; color: #fff; padding: 16px 24px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; }
+  .header h1 { margin: 0; font-size: 18px; }
+  .badge { background: #3b82f6; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+  .container { display: flex; gap: 20px; max-width: 1160px; margin: auto; flex-wrap: wrap; }
+  .panel { background: #fff; padding: 22px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); flex: 1; min-width: 340px; }
+  h2 { margin-top: 0; font-size: 17px; color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
+  .emr-box { background: #f8fafc; border-left: 4px solid #3b82f6; padding: 12px 14px; margin-bottom: 12px; font-size: 14px; line-height: 1.65; }
+  
+  /* AI 추천 카드 스타일 */
+  .ai-box { background: #fffbeb; border: 1px solid #fcd34d; border-left: 5px solid #f59e0b; padding: 14px; border-radius: 8px; margin-bottom: 18px; font-size: 14px; }
+  .ai-title { font-weight: bold; color: #b45309; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+  .ai-code-tag { display: inline-block; background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; font-family: monospace; font-size: 15px; font-weight: bold; padding: 2px 8px; border-radius: 4px; margin: 4px 0; }
+
+  label.field-label { display: block; font-weight: bold; font-size: 14px; margin: 14px 0 6px; color: #334155; }
+  input[type="text"], select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-size: 14px; background: #fff; }
+  input[type="text"]:focus, select:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+  
+  .radio-group { display: flex; gap: 12px; margin-top: 6px; }
+  .radio-item { flex: 1; border: 1px solid #cbd5e1; padding: 10px; border-radius: 6px; cursor: pointer; font-size: 13.5px; display: flex; align-items: center; gap: 6px; }
+  .radio-item:hover { background: #f8fafc; }
+
+  button { background: #2563eb; color: white; border: none; padding: 13px 20px; border-radius: 6px; cursor: pointer; font-size: 15px; width: 100%; font-weight: bold; margin-top: 20px; transition: background 0.2s; }
+  button:hover { background: #1d4ed8; }
+  
+  .result { margin-top: 16px; padding: 14px; border-radius: 8px; display: none; font-size: 14px; line-height: 1.6; }
+  .success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .fail { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+  .key-box { margin-top: 10px; padding: 10px; background: #ffffff; border: 2px dashed #16a34a; border-radius: 6px; text-align: center; font-size: 16px; color: #15803d; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🏥 보건의료정보관리 실습: AI 코딩 감사(Auditing) 시뮬레이터</h1>
+  <span class="badge">Mission 1 · 내분비계</span>
+</div>
+
+<div class="container">
+  <!-- 좌측: 가상 의무기록(EMR) 패널 -->
+  <div class="panel">
+    <h2>📋 가상 의무기록 (EMR)</h2>
+    <div class="emr-box">
+      <strong>[환자정보]</strong> 68세 / 남성 · 입원기간: 4일 (내분비내과)<br>
+      <strong>[주호소]</strong> 양측 족부 감각 저하 및 우측 엄지발가락 궤양 악화
+    </div>
+    <div class="emr-box">
+      <strong>[현병력 및 입원 경과]</strong><br>
+      10년 전 제2형 당뇨병 진단 후 경구혈당강하제 복용 중인 환자로, 내원 2주 전부터 우측 발가락 궤양이 진행되어 입원함.<br>
+      입원 후 시행한 신경전도검사(NCS)에서 <strong>당뇨병성 다발신경병증</strong>이 확인되었으며, 하지 혈관초음파 검사상 <strong>당뇨병성 말초혈관병증</strong>이 동반된 것으로 확진됨.
+    </div>
+    <div class="emr-box">
+      <strong>[퇴원요약지 최종 진단]</strong><br>
+      1. 다발성 합병증을 동반한 제2형 당뇨병 (말초순환기 및 신경학적 합병증, 족부 궤양 동반)
+    </div>
+  </div>
+
+  <!-- 우측: AI 추천 코드 감사 및 수정 패널 -->
+  <div class="panel">
+    <h2>🤖 1단계: AI 추천 코드 감사 (Auditing)</h2>
+    <div class="ai-box">
+      <div class="ai-title">⚡ AI 자동 코딩 어시스턴트 제안 초안</div>
+      <div>제안 코드: <span class="ai-code-tag">E11.9</span> (합병증을 동반하지 않은 제2형 당뇨병)</div>
+      <div style="margin-top:6px; color:#78350f; font-size:13px;">
+        <strong>[AI 추론 로그]</strong> 본문 내 '제2형 당뇨병' 키워드 빈도가 높고 인슐린 투여 기록이 없어 기본 코드인 E11.9를 우선 추천함.
+      </div>
+    </div>
+
+    <h2>✍️ 2단계: 보건의료정보관리사 검증 및 수정</h2>
+    
+    <label class="field-label">1. AI 제안 코드에 대한 감사(Audit) 판정</label>
+    <div class="radio-group">
+      <label class="radio-item"><input type="radio" name="audit" value="approve"> 승인 (AI 코드가 정확함)</label>
+      <label class="radio-item"><input type="radio" name="audit" value="reject"> 반려 및 수정 (오류 발견)</label>
+    </div>
+
+    <label class="field-label">2. 수정된 주진단 코드 (4~5단위 세분류)</label>
+    <input type="text" id="mainCode" placeholder="올바른 KCD 주진단 코드 입력 (예: E11.72)">
+
+    <label class="field-label">3. 동반 합병증 추가 코드 (다발성 합병증 세부 기재)</label>
+    <input type="text" id="subCode" placeholder="동반된 합병증 코드 1개 이상 입력 (예: E11.50, E11.42)">
+
+    <label class="field-label">4. AI 오류 지적 및 수정 근거 (KCD 분류 지침)</label>
+    <select id="reasonSelect">
+      <option value="">-- 가장 핵심적인 분류 지침 근거를 선택하세요 --</option>
+      <option value="err1">1) 인슐린 사용 여부에 따라 E10과 E11을 구분해야 하므로 오류이다.</option>
+      <option value="correct">2) 신경학적·말초순환기 등 2가지 이상 합병증이 명시되어 '다발성 합병증(.7)' 세분류와 개별 합병증 코드를 함께 부여해야 한다.</option>
+      <option value="err2">3) 족부 궤양이 있으므로 당뇨병 코드는 생략하고 피부 궤양 코드(L97)만 단독으로 부여해야 한다.</option>
+      <option value="err3">4) 입원 기간이 5일 미만이므로 상세불명의 당뇨병(E14.9)으로 부여해야 한다.</option>
+    </select>
+
+    <button onclick="verifyAudit()">감사 결과 제출 및 ZEP 게이트 키 발급</button>
+    <div id="resultBox" class="result"></div>
+  </div>
+</div>
+
+<script>
+function verifyAudit() {
+  const auditChoice = document.querySelector('input[name="audit"]:checked');
+  const main = document.getElementById('mainCode').value.trim().toUpperCase();
+  const sub = document.getElementById('subCode').value.trim().toUpperCase();
+  const reason = document.getElementById('reasonSelect').value;
+  const res = document.getElementById('resultBox');
+
+  res.style.display = 'block';
+
+  if (!auditChoice) {
+    res.className = 'result fail';
+    res.innerHTML = '⚠️ <strong>감사 판정 누락:</strong> AI 제안 코드의 승인/반려 여부를 먼저 선택해 주세요.';
+    return;
+  }
+
+  if (auditChoice.value !== 'reject') {
+    res.className = 'result fail';
+    res.innerHTML = '❌ <strong>감사 오류:</strong> AI는 검사 결과에 명시된 합병증(신경병증·말초혈관병증)을 누락하고 E11.9로 잘못 분류했습니다. 반려 후 수정해 주세요.';
+    return;
+  }
+
+  if (main !== 'E11.72') {
+    res.className = 'result fail';
+    res.innerHTML = '❌ <strong>주진단 코드 오류:</strong> 다발성 합병증(족부 궤양을 동반한 다발성 합병증)에 해당하는 KCD 세분류 코드를 다시 확인하세요.';
+    return;
+  }
+
+  if (sub.length < 4) {
+    res.className = 'result fail';
+    res.innerHTML = '❌ <strong>추가 코드 누락:</strong> 다발성 합병증 분류 지침에 따라 동반된 개별 합병증 코드(예: E11.50 또는 E11.42 등)를 함께 입력해 주세요.';
+    return;
+  }
+
+  if (reason !== 'correct') {
+    res.className = 'result fail';
+    res.innerHTML = '❌ <strong>분류 근거 오류:</strong> KCD 당뇨병 다발성 합병증 코딩 지침에 부합하는 정확한 근거를 다시 선택해 주세요.';
+    return;
+  }
+
+  res.className = 'result success';
+  res.innerHTML = `
+    ✅ <strong>AI 코딩 감사 통과!</strong><br>
+    AI가 놓친 복합 합병증 단서를 정확히 찾아내고, KCD 지침에 따라 주진단(<code>E11.72</code>)과 세부 합병증 코드(<code>${sub}</code>)로 올바르게 교정했습니다.
+    <div class="key-box">🔑 ZEP 보안 게이트 비밀번호: <strong>1172</strong></div>
+  `;
+}
+</script>
+
+</body>
+</html>
